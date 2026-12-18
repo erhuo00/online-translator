@@ -8,14 +8,24 @@
 - 自动抽取关键词，提供维基百科、百度百科、词典检索入口
 - 原文 / 译文朗读（浏览器语音合成）、复制译文、交换语言、清空
 - 最近 10 条翻译记录（本地 localStorage 保存）
-- 纯原生 HTML / CSS / JS 单文件，无构建依赖
+- 纯原生 HTML / CSS / JS 单文件，无构建依赖；已内置 PWA 清单与离线壳
 
 ## 部署到 GitHub Pages
+
+仓库已预置官方 Pages 部署工作流 `.github/workflows/deploy-pages.yml`，二选一开启：
+
+**方式 A：从分支发布（最简单）**
 
 1. 仓库页面进入 **Settings → Pages**
 2. **Source** 选择 `Deploy from a branch`
 3. **Branch** 选择 `main`，目录选 `/ (root)`，保存
-4. 约 1 分钟后访问：`https://erhuo00.github.io/online-translator/`
+
+**方式 B：GitHub Actions 发布**
+
+1. **Settings → Pages**，**Source** 选择 `GitHub Actions`
+2. 已提交的工作流会在每次推送到 `main` 时自动构建并部署
+
+开启后约 1 分钟访问：`https://erhuo00.github.io/online-translator/`
 
 ## 说明
 
