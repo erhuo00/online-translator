@@ -178,10 +178,26 @@
     status.className = "status" + (err ? " err" : "");
   }
 
+  // 轻量字符级语言检测：MyMemory 不接受 auto，自动检测时先推断出 ISO/RFC3066 码
+  function detectLang(text){
+    var t = text || "";
+    if(/[\u3040-\u30ff]/.test(t)) return "ja";   // 平假名/片假名
+    if(/[\uac00-\ud7af]/.test(t)) return "ko";   // 谚文
+    if(/[\u0600-\u06ff]/.test(t)) return "ar";   // 阿拉伯文
+    if(/[\u0400-\u04ff]/.test(t)) return "ru";   // 西里尔字母
+    if(/[\u4e00-\u9fa5]/.test(t)) return "zh-CN"; // 汉字
+    if(/[ãõç]/.test(t)) return "pt";
+    if(/[äöüß]/.test(t)) return "de";
+    if(/[ñ]/.test(t)) return "es";
+    if(/[éèêàûïœâ]/.test(t)) return "fr";
+    return "en";
+  }
+
   function translate(){
     var q = srcText.value.trim();
     if(!q){ setStatus("请先输入要翻译的内容", true); return; }
-    var sl = srcLang.value, tl = tgtLang.value;
+    var tl = tgtLang.value;
+    var sl = srcLang.value === "auto" ? detectLang(q) : srcLang.value;
     if(sl === tl){ setStatus("源语言与目标语言相同，请调整其中一项", true); return; }
     setStatus("翻译中…");
     tgtText.classList.add("empty");
@@ -216,6 +232,7 @@
     parts.forEach(function(w){
       if(!seen[w]){ seen[w] = 1; out.push(w); }
     });
+    // 中文长句：再取整句作为主词条入口，便于查百科
     if(/[\u4e00-\u9fa5]/.test(q) && out.length === 0) out.push(q.trim());
     return out.slice(0, 12);
   }
@@ -306,6 +323,7 @@
     });
   }
 
+  // 事件绑定
   document.getElementById("translateBtn").addEventListener("click", translate);
   document.getElementById("swapBtn").addEventListener("click", function(){
     var s = srcLang.value, t = tgtLang.value;
@@ -334,6 +352,7 @@
 
   renderHistory();
 
+  // 注册 Service Worker（PWA 离线壳，仅在 https 或 localhost 下生效）
   if("serviceWorker" in navigator && location.protocol !== "file:"){
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }
