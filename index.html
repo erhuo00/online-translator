@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<title>在线翻译 · 多语言互译 / 词条解释 / 百科链接</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --ink:#0f172a; --sub:#64748b;
+    --line:#e2e8f0; --brand:#1e3a8a; --brand-2:#2563eb; --ok:#16a34a;
+    --warn:#b45309; --radius:16px; --shadow:0 8px 24px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+  header.top{padding:18px 0 10px}
+  header.top h1{font-size:1.4rem;font-weight:700;letter-spacing:.5px}
+  header.top p{color:var(--sub);font-size:.9rem;margin-top:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .lang-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+  select,textarea,button{font:inherit}
+  select{
+    border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);min-width:120px;
+  }
+  .swap{border:1px solid var(--line);background:#fff;border-radius:10px;width:40px;height:40px;cursor:pointer;color:var(--brand);font-size:1.1rem}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  textarea{
+    width:100%;min-height:140px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;background:#f8fafc;color:var(--ink);
+  }
+  textarea:focus{outline:2px solid var(--brand-2);border-color:transparent}
+  .result{min-height:140px;border:1px dashed var(--line);border-radius:12px;padding:12px;background:#f8fafc;white-space:pre-wrap;word-break:break-word}
+  .result.empty{color:var(--sub)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+  .btn{border:none;border-radius:12px;padding:11px 18px;cursor:pointer;font-weight:600}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:active{background:#172554}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn.small{padding:7px 12px;font-size:.85rem;border-radius:10px}
+  .status{font-size:.85rem;color:var(--sub)}
+  .status.err{color:#dc2626}
+  .section-title{font-size:1.05rem;font-weight:700;margin:22px 0 12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 12px;font-size:.85rem}
+  .chip a{color:var(--brand-2);text-decoration:none;margin-right:8px}
+  .chip a:last-child{margin-right:0}
+  .chip a:hover{text-decoration:underline}
+  .chip .term{color:var(--ink);margin-right:8px;font-weight:600}
+  .note{background:#fffbeb;border:1px solid #fde68a;color:var(--warn);border-radius:12px;padding:12px 14px;font-size:.85rem;margin-top:16px}
+  .history{margin-top:22px}
+  .history ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .history li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:.85rem;cursor:pointer}
+  .history li:hover{border-color:var(--brand-2)}
+  .history .meta{color:var(--sub);font-size:.75rem;margin-top:2px}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  footer{margin-top:32px;color:var(--sub);font-size:.78rem;text-align:center}
+  @media (max-width:760px){
+    .grid{grid-template-columns:1fr}
+    header.top h1{font-size:1.2rem}
+    .card{padding:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>在线翻译 · 多语言互译</h1>
+    <p>支持中文 / 英语 / 日语 / 韩语 / 法语 / 德语 / 西班牙语 / 俄语 / 阿拉伯语 / 葡萄牙语 / 意大利语互译，附词条解释与维基百科、百度百科检索链接。</p>
+  </header>
+
+  <section class="card">
+    <div class="lang-bar">
+      <label>源语言
+        <select id="srcLang">
+          <option value="auto">自动检测</option>
+          <option value="zh-CN">中文</option>
+          <option value="en">英语</option>
+          <option value="ja">日语</option>
+          <option value="ko">韩语</option>
+          <option value="fr">法语</option>
+          <option value="de">德语</option>
+          <option value="es">西班牙语</option>
+          <option value="ru">俄语</option>
+          <option value="ar">阿拉伯语</option>
+          <option value="pt">葡萄牙语</option>
+          <option value="it">意大利语</option>
+        </select>
+      </label>
+      <button class="swap" id="swapBtn" title="交换语言" aria-label="交换语言">⇄</button>
+      <label>目标语言
+        <select id="tgtLang">
+          <option value="zh-CN">中文</option>
+          <option value="en" selected>英语</option>
+          <option value="ja">日语</option>
+          <option value="ko">韩语</option>
+          <option value="fr">法语</option>
+          <option value="de">德语</option>
+          <option value="es">西班牙语</option>
+          <option value="ru">俄语</option>
+          <option value="ar">阿拉伯语</option>
+          <option value="pt">葡萄牙语</option>
+          <option value="it">意大利语</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid">
+      <div>
+        <textarea id="srcText" placeholder="输入或粘贴要翻译的文本…" spellcheck="false"></textarea>
+        <div class="row-actions">
+          <button class="btn ghost small" id="speakSrc">🔊 朗读原文</button>
+          <button class="btn ghost small" id="clearBtn">清空</button>
+        </div>
+      </div>
+      <div>
+        <div class="result empty" id="tgtText">译文将显示在这里</div>
+        <div class="row-actions">
+          <button class="btn ghost small" id="speakTgt">🔊 朗读译文</button>
+          <button class="btn ghost small" id="copyBtn">复制译文</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn primary" id="translateBtn">翻译</button>
+      <span class="status" id="status"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">词条解释与百科链接</h2>
+    <div class="card">
+      <div class="chips" id="termList">
+        <span class="status">翻译后，这里会自动抽取关键词，并给出维基百科、百度百科及词典入口。</span>
+      </div>
+      <div class="note">
+        说明：译文由机器翻译引擎生成，仅供参考；下方链接为检索入口，词条是否存在、释义是否准确以对应站点实际页面为准。专业术语请结合上下文核对。
+      </div>
+    </div>
+  </section>
+
+  <section class="history" id="historyBox" style="display:none">
+    <h2 class="section-title">最近翻译记录</h2>
+    <ul id="historyList"></ul>
+  </section>
+
+  <footer>
+    静态单页，可在电脑、苹果设备、安卓手机浏览器直接打开；源码可托管到 GitHub Pages。
+  </footer>
+</div>
+
+<script>
+(function(){
+  var LANG_WIKI = {
+    "zh-CN":"zh", "en":"en", "ja":"ja", "ko":"ko", "fr":"fr",
+    "de":"de", "es":"es", "ru":"ru", "ar":"ar", "pt":"pt", "it":"it"
+  };
+  var srcLang = document.getElementById("srcLang");
+  var tgtLang = document.getElementById("tgtLang");
+  var srcText = document.getElementById("srcText");
+  var tgtText = document.getElementById("tgtText");
+  var status  = document.getElementById("status");
+  var termList= document.getElementById("termList");
+  var HISTORY_KEY = "trans_history_v1";
+
+  function setStatus(msg, err){
+    status.textContent = msg || "";
+    status.className = "status" + (err ? " err" : "");
+  }
+
+  function translate(){
+    var q = srcText.value.trim();
+    if(!q){ setStatus("请先输入要翻译的内容", true); return; }
+    var sl = srcLang.value, tl = tgtLang.value;
+    if(sl === tl){ setStatus("源语言与目标语言相同，请调整其中一项", true); return; }
+    setStatus("翻译中…");
+    tgtText.classList.add("empty");
+    tgtText.textContent = "译文将显示在这里";
+    termList.innerHTML = '<span class="status">词条解析中…</span>';
+
+    var pair = sl + "|" + tl;
+    var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(q) +
+              "&langpair=" + encodeURIComponent(pair) + "&de=demo@example.com";
+
+    fetch(url, {method:"GET"})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(data){
+        var translated = data && data.responseData && data.responseData.translatedText;
+        if(!translated) throw new Error("未返回译文");
+        tgtText.classList.remove("empty");
+        tgtText.textContent = translated;
+        setStatus("翻译完成");
+        renderTerms(q, translated, tl);
+        saveHistory(q, translated, sl, tl);
+      })
+      .catch(function(e){
+        setStatus("翻译失败：" + e.message + "（网络受限或接口不可用时请稍后重试）", true);
+        termList.innerHTML = '<span class="status">暂时无法生成词条链接。</span>';
+      });
+  }
+
+  function extractTerms(q, translated){
+    var raw = (q || "").replace(/[。！？!?；;，,、（）()【】《》""'’\n\r]/g, " ");
+    var parts = raw.split(/\s+/).filter(function(w){ return w && w.length >= 2; });
+    var seen = {}, out = [];
+    parts.forEach(function(w){
+      if(!seen[w]){ seen[w] = 1; out.push(w); }
+    });
+    if(/[\u4e00-\u9fa5]/.test(q) && out.length === 0) out.push(q.trim());
+    return out.slice(0, 12);
+  }
+
+  function wikiUrl(term, lang){
+    var sub = LANG_WIKI[lang] || "en";
+    return "https://" + sub + ".wikipedia.org/wiki/" + encodeURIComponent(term);
+  }
+  function baikeUrl(term){
+    return "https://baike.baidu.com/item/" + encodeURIComponent(term);
+  }
+  function dictUrl(term, lang){
+    if(lang === "en") return "https://dictionary.cambridge.org/dictionary/english/" + encodeURIComponent(term);
+    return "https://www.youdao.com/w/" + encodeURIComponent(term);
+  }
+
+  function renderTerms(q, translated, tl){
+    var terms = extractTerms(q, translated);
+    if(!terms.length){
+      termList.innerHTML = '<span class="status">未抽取到可检索的关键词。</span>';
+      return;
+    }
+    termList.innerHTML = "";
+    terms.forEach(function(t){
+      var chip = document.createElement("div");
+      chip.className = "chip";
+      var label = document.createElement("span");
+      label.className = "term";
+      label.textContent = t;
+      chip.appendChild(label);
+
+      var links = [
+        {url:wikiUrl(t, tl), text:"维基百科"},
+        {url:baikeUrl(t), text:"百度百科"},
+        {url:dictUrl(t, tl), text:"词典"}
+      ];
+      links.forEach(function(L){
+        var a = document.createElement("a");
+        a.href = L.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = L.text;
+        chip.appendChild(a);
+      });
+      termList.appendChild(chip);
+    });
+  }
+
+  function speak(text, lang){
+    if(!("speechSynthesis" in window)){ setStatus("当前浏览器不支持朗读", true); return; }
+    if(!text){ setStatus("没有可朗读的内容", true); return; }
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang || "zh-CN";
+    u.rate = 1;
+    window.speechSynthesis.speak(u);
+  }
+
+  function saveHistory(q, t, sl, tl){
+    var list = [];
+    try{ list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }catch(e){}
+    list.unshift({q:q, t:t, sl:sl, tl:tl, time:Date.now()});
+    list = list.slice(0, 10);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    renderHistory();
+  }
+
+  function renderHistory(){
+    var list = [];
+    try{ list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }catch(e){}
+    var box = document.getElementById("historyBox");
+    var ul = document.getElementById("historyList");
+    if(!list.length){ box.style.display = "none"; return; }
+    box.style.display = "block";
+    ul.innerHTML = "";
+    list.forEach(function(item){
+      var li = document.createElement("li");
+      var main = document.createElement("div");
+      main.textContent = item.q.slice(0, 60) + "  →  " + item.t.slice(0, 60);
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = item.sl + " ⇄ " + item.tl + " · " + new Date(item.time).toLocaleString();
+      li.appendChild(main); li.appendChild(meta);
+      li.addEventListener("click", function(){
+        srcText.value = item.q; tgtText.textContent = item.t;
+        srcLang.value = item.sl; tgtLang.value = item.tl;
+        renderTerms(item.q, item.t, item.tl);
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById("translateBtn").addEventListener("click", translate);
+  document.getElementById("swapBtn").addEventListener("click", function(){
+    var s = srcLang.value, t = tgtLang.value;
+    if(s === "auto"){ srcLang.value = "en"; } else { srcLang.value = t; }
+    tgtLang.value = s === "auto" ? "en" : s;
+    var st = srcText.value; srcText.value = tgtText.textContent === "译文将显示在这里" ? "" : tgtText.textContent;
+    tgtText.textContent = st || "译文将显示在这里";
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    srcText.value = ""; tgtText.textContent = "译文将显示在这里";
+    tgtText.classList.add("empty"); termList.innerHTML = '<span class="status">翻译后，这里会自动抽取关键词，并给出维基百科、百度百科及词典入口。</span>';
+    setStatus(""); srcText.focus();
+  });
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var txt = tgtText.classList.contains("empty") ? "" : tgtText.textContent;
+    if(!txt){ setStatus("暂无可复制的译文", true); return; }
+    navigator.clipboard.writeText(txt).then(function(){ setStatus("译文已复制"); },
+      function(){ setStatus("复制失败，请手动选择复制", true); });
+  });
+  document.getElementById("speakSrc").addEventListener("click", function(){ speak(srcText.value, srcLang.value === "auto" ? "zh-CN" : srcLang.value); });
+  document.getElementById("speakTgt").addEventListener("click", function(){ speak(tgtText.classList.contains("empty") ? "" : tgtText.textContent, tgtLang.value); });
+
+  srcText.addEventListener("keydown", function(e){
+    if((e.metaKey || e.ctrlKey) && e.key === "Enter") translate();
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
